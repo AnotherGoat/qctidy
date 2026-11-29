@@ -24,6 +24,8 @@ mod input_tests;
 #[cfg(test)]
 mod python_tests;
 #[cfg(test)]
+mod rules_tests;
+#[cfg(test)]
 mod text_tests;
 
 use std::process::ExitCode;
@@ -43,6 +45,6 @@ fn main() -> ExitCode {
         Command::Convert(arguments) => convert::run(arguments, color),
         Command::Display(arguments) => display::run(arguments, color),
         Command::Present(arguments) => present::run(arguments, color),
-        Command::Rules => rules::run(color),
+        Command::Rules(arguments) => rules::run(arguments, color),
     }
 }

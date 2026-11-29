@@ -17,7 +17,8 @@ use crate::python;
 /// Run the `convert` command.
 pub(crate) fn run(arguments: &ConvertArguments, color: ColorChoice) -> ExitCode {
     let mut stderr = AutoStream::new(io::stderr(), color);
-    let input = Input::resolve_one(arguments.input().as_deref());
+    let input =
+        Input::resolve_one(arguments.input().as_deref()).named(arguments.input_name().as_deref());
 
     let failed = match convert_input(&input, arguments, &mut stderr) {
         Ok(failed) => failed,

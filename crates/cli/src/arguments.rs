@@ -32,7 +32,7 @@ pub(crate) enum Command {
     /// Render a circuit as a graphviz graph.
     Present(PresentArguments),
     /// List all the available fix rules.
-    Rules,
+    Rules(RulesArguments),
 }
 
 #[derive(Debug, Args, Getters, CopyGetters)]
@@ -172,6 +172,13 @@ pub(crate) struct ConvertArguments {
     #[get_copy = "pub(crate)"]
     input_format: Option<ConversionFormat>,
 
+    /// Name reported for standard input, instead of `<stdin>`.
+    ///
+    /// Use a `.py` name to treat standard input as Python source.
+    #[arg(long, value_name = "NAME")]
+    #[get = "pub(crate)"]
+    input_name: Option<String>,
+
     /// Output format, overriding the format guessed from the output file.
     ///
     /// Accepted values: json, xml, msgpack, cbor.
@@ -272,6 +279,14 @@ pub(crate) struct PresentArguments {
     #[arg(long, value_name = "NAME")]
     #[get = "pub(crate)"]
     circuit: Option<String>,
+}
+
+#[derive(Debug, Args, CopyGetters)]
+pub(crate) struct RulesArguments {
+    /// Format used to report the rules.
+    #[arg(long, value_enum, default_value_t = OutputFormat::Human)]
+    #[get_copy = "pub(crate)"]
+    output_format: OutputFormat,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]

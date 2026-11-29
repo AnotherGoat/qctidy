@@ -14,6 +14,8 @@
 - `cli`: Add a `check` command that reports simplification opportunities as text or JSON.
 - `cli`: Report the operations affected by each detection in the JSON report.
 - `cli`: Add the `convert`, `display`, `present` and `rules` commands.
+- `cli`: Report the available rules as text or JSON.
+- `cli`: Read Python source from standard input in `convert` with `--input-name`.
 - `cli`: Add `--quiet`, `--verbose` and `--no-fail` options to `check`.
 - `presenter`: Allow saving a quantum graph as a graphviz graph in GV, PNG and SVG formats.
 - `converter`: Parse and serialize quantum graphs in JSON, XML, MessagePack and CBOR formats.

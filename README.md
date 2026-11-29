@@ -164,6 +164,9 @@ Other commands are available:
 # List the available fix rules
 qctidy rules
 
+# List the available fix rules as JSON, grouped by category
+qctidy rules --output-format json
+
 # Convert between formats
 qctidy convert -i circuit.json -o circuit.xml
 
@@ -174,7 +177,7 @@ qctidy display -i circuit.json --format grid
 qctidy present -i circuit.json --format svg
 ```
 
-`convert` guesses the output format from the `-o` extension (or use `--output-format`), and supports `--prettify`/`--indentation`. `present` writes to standard output unless `-o` is given, and accepts `--dpi`. The `--color` option (`auto`, `always`, `never`) is available on every command.
+`convert` guesses the output format from the `-o` extension (or use `--output-format`), and supports `--prettify`/`--indentation`. It also accepts `--input-name` to read Python source from standard input, like `check`, `display` and `present`. `present` writes to standard output unless `-o` is given, and accepts `--dpi`. The `--color` option (`auto`, `always`, `never`) is available on every command.
 
 ### Docker
 
