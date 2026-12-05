@@ -9,6 +9,7 @@ import {
 } from './cli';
 import { convertReportToVsCodeDiagnostics } from './diagnostics';
 import { detectGraphviz, disposeDisplayPanels, showCircuitAsGraph, showCircuitAsText } from './display';
+import { exportCircuit } from './export';
 import { applyFixes, registerFixActions, rememberAnalyzedSource } from './fixes';
 import { detectQiskitVersion, qiskitOutputChannel, watchInterpreter } from './qiskit';
 import { AstNodeItem, QCTidyTreeDataProvider } from './treeDataProvider';
@@ -302,6 +303,7 @@ export async function activate(context: vscode.ExtensionContext) {
             vscode.commands.registerCommand('qctidy.jumpToLine', jumpToLine),
             vscode.commands.registerCommand('qctidy.showAsText', (item?: AstNodeItem) => showCircuitAsText(item)),
             vscode.commands.registerCommand('qctidy.showAsGraph', (item?: AstNodeItem) => showCircuitAsGraph(item)),
+            vscode.commands.registerCommand('qctidy.exportCircuit', (item?: AstNodeItem) => exportCircuit(item)),
             vscode.commands.registerCommand('qctidy.applyFix', async (item?: AstNodeItem) => {
                 const editor = vscode.window.activeTextEditor;
 

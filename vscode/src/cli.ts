@@ -372,3 +372,42 @@ export async function runCheck(
     }
 }
 
+export type ExportFormatId = 'json' | 'xml' | 'msgpack' | 'cbor';
+
+export interface RunConvertOptions {
+    circuitSelector: string;
+    outputFormat: ExportFormatId;
+    outputPath: string;
+    prettify?: boolean;
+    timeoutMs?: number;
+}
+
+/**
+ * Runs `qctidy convert` with Python source on stdin and writes the exported
+ * circuit directly to `outputPath` via `--output`.
+ */
+export async function runConvert(
+    source: string,
+    inputPath: string,
+    options: RunConvertOptions
+): Promise<void> {
+    const args = [
+        'convert',
+        '--color', 'never',
+        '--input-name', inputPath,
+        '--circuit', options.circuitSelector,
+        '--output-format', options.outputFormat,
+        '--output', options.outputPath,
+    ];
+
+    if (options.prettify) {
+        args.push('--prettify');
+    }
+
+    await executeQctidy(args, {
+        stdin: source,
+        timeoutMs: options.timeoutMs ?? 15000,
+    });
+}
+
+

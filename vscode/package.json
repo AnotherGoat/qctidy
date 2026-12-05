@@ -58,6 +58,11 @@
         "command": "qctidy.showAsGraph",
         "title": "Show as graph",
         "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "qctidy.exportCircuit",
+        "title": "Export circuit",
+        "icon": "$(export)"
       }
     ],
     "menus": {
@@ -83,6 +88,16 @@
           "command": "qctidy.showAsGraph",
           "when": "view == qctidy-ast-view && viewItem == qcCircuit",
           "group": "inline"
+        },
+        {
+          "command": "qctidy.exportCircuit",
+          "when": "view == qctidy-ast-view && viewItem == qcCircuit",
+          "group": "inline"
+        },
+        {
+          "command": "qctidy.exportCircuit",
+          "when": "view == qctidy-ast-view && viewItem == qcCircuit",
+          "group": "1_circuit@1"
         },
         {
           "command": "qctidy.applyFix",
