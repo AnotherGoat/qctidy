@@ -63,6 +63,16 @@
         "command": "qctidy.exportCircuit",
         "title": "Export circuit",
         "icon": "$(export)"
+      },
+      {
+        "command": "qctidy.analyzeCircuit",
+        "title": "Show metrics",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "qctidy.analyzeCircuitDetailed",
+        "title": "Show detailed metrics",
+        "icon": "$(graph)"
       }
     ],
     "menus": {
@@ -90,14 +100,29 @@
           "group": "inline"
         },
         {
-          "command": "qctidy.exportCircuit",
+          "command": "qctidy.analyzeCircuit",
           "when": "view == qctidy-ast-view && viewItem == qcCircuit",
           "group": "inline"
         },
         {
           "command": "qctidy.exportCircuit",
           "when": "view == qctidy-ast-view && viewItem == qcCircuit",
+          "group": "inline"
+        },
+        {
+          "command": "qctidy.analyzeCircuit",
+          "when": "view == qctidy-ast-view && viewItem == qcCircuit",
           "group": "1_circuit@1"
+        },
+        {
+          "command": "qctidy.analyzeCircuitDetailed",
+          "when": "view == qctidy-ast-view && viewItem == qcCircuit",
+          "group": "1_circuit@2"
+        },
+        {
+          "command": "qctidy.exportCircuit",
+          "when": "view == qctidy-ast-view && viewItem == qcCircuit",
+          "group": "1_circuit@3"
         },
         {
           "command": "qctidy.applyFix",

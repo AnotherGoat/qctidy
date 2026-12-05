@@ -7,6 +7,7 @@ import {
     killActiveCheck,
     runCheck
 } from './cli';
+import { disposeMetricsPanels, showCircuitMetrics } from './analyze';
 import { convertReportToVsCodeDiagnostics } from './diagnostics';
 import { detectGraphviz, disposeDisplayPanels, showCircuitAsGraph, showCircuitAsText } from './display';
 import { exportCircuit } from './export';
@@ -303,6 +304,8 @@ export async function activate(context: vscode.ExtensionContext) {
             vscode.commands.registerCommand('qctidy.jumpToLine', jumpToLine),
             vscode.commands.registerCommand('qctidy.showAsText', (item?: AstNodeItem) => showCircuitAsText(item)),
             vscode.commands.registerCommand('qctidy.showAsGraph', (item?: AstNodeItem) => showCircuitAsGraph(item)),
+            vscode.commands.registerCommand('qctidy.analyzeCircuit', (item?: AstNodeItem) => showCircuitMetrics(item, false)),
+            vscode.commands.registerCommand('qctidy.analyzeCircuitDetailed', (item?: AstNodeItem) => showCircuitMetrics(item, true)),
             vscode.commands.registerCommand('qctidy.exportCircuit', (item?: AstNodeItem) => exportCircuit(item)),
             vscode.commands.registerCommand('qctidy.applyFix', async (item?: AstNodeItem) => {
                 const editor = vscode.window.activeTextEditor;
@@ -347,6 +350,7 @@ export function deactivate() {
     }
     killActiveCheck();
     disposeDisplayPanels();
+    disposeMetricsPanels();
     if (diagnosticCollection) {
         diagnosticCollection.clear();
         diagnosticCollection.dispose();

@@ -182,7 +182,7 @@ export async function detectQctidyVersion(forceRefresh = false): Promise<QctidyS
     return statusPromise;
 }
 
-import type { CheckReport } from './diagnostics';
+import type { CheckReport, CliError } from './diagnostics';
 
 interface TrackedChild extends ChildProcess {
     wasCancelled?: boolean;
@@ -409,5 +409,57 @@ export async function runConvert(
         timeoutMs: options.timeoutMs ?? 15000,
     });
 }
+
+export interface AnalyzeCircuitEntry {
+    filename: string;
+    circuit: string | null;
+    metrics: Record<string, number>;
+}
+
+export interface AnalyzeReport {
+    circuits: AnalyzeCircuitEntry[];
+    errors: CliError[];
+}
+
+export interface RunAnalyzeOptions {
+    circuitSelector: string;
+    detailed?: boolean;
+    timeoutMs?: number;
+}
+
+/**
+ * Runs `qctidy analyze --output-format json --color never` on Python source
+ * passed via stdin, returning the parsed `{ circuits, errors }` report.
+ */
+export async function runAnalyze(
+    source: string,
+    inputPath: string,
+    options: RunAnalyzeOptions
+): Promise<AnalyzeReport> {
+    const args = [
+        'analyze',
+        '--output-format', 'json',
+        '--color', 'never',
+        '--input-name', inputPath,
+        '--circuit', options.circuitSelector,
+    ];
+
+    if (options.detailed) {
+        args.push('--detailed');
+    }
+
+    const stdout = await executeQctidy(args, {
+        stdin: source,
+        timeoutMs: options.timeoutMs ?? 15000,
+        validExitCodes: [0, 2],
+    });
+
+    try {
+        return JSON.parse(stdout) as AnalyzeReport;
+    } catch (error) {
+        throw new Error(`Failed to parse qctidy analyze output: ${String(error)}`);
+    }
+}
+
 
 
