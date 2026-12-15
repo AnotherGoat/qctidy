@@ -1,15 +1,16 @@
-name: Lints and tests
+name: Clippy
 
-# Informational workflow: it runs Clippy and the test suite and publishes their
-# output as artifacts, but never fails the pipeline. Warnings and failures are
-# reported to contributors without blocking them.
-
+# Non-blocking: reports the number of Clippy warnings as a shields.io badge.
+# Test failures block the pipeline in tests.yml.
 on:
   push:
     branches:
       - main
       - develop
   pull_request:
+
+permissions:
+  contents: write
 
 jobs:
   clippy:
@@ -25,41 +26,66 @@ jobs:
       - name: Cache
         uses: Swatinem/rust-cache@v2
       - name: Run Clippy
-        # Non-blocking: a failure is captured in the artifact below.
-        continue-on-error: true
-        run: cargo clippy --workspace --exclude qctidy-qiskit --all-targets > clippy.txt 2>&1
-      - name: Show Clippy output
-        if: always()
-        run: cat clippy.txt
-      - name: Upload Clippy results
+        id: clippy
+        shell: bash
+        run: |
+          status=ok
+          cargo clippy \
+            --workspace \
+            --exclude qctidy-qiskit \
+            --all-targets \
+            --message-format=json \
+            > clippy.json 2> clippy.txt || status=failed
+
+          jq -r 'select(.reason == "compiler-message") | .message.rendered // empty' \
+            clippy.json > clippy-rendered.txt
+          cat clippy-rendered.txt
+
+          if [ "$status" = "failed" ]; then
+            echo "message=error" >> "$GITHUB_OUTPUT"
+            echo "color=red" >> "$GITHUB_OUTPUT"
+          else
+            count=$(jq -s \
+              '[.[] | select(.reason == "compiler-message" and .message.level == "warning")] | length' \
+              clippy.json)
+
+            if [ "$count" -eq 0 ]; then
+              color=brightgreen
+            elif [ "$count" -le 10 ]; then
+              color=yellow
+            elif [ "$count" -le 50 ]; then
+              color=orange
+            else
+              color=red
+            fi
+
+            echo "message=$count" >> "$GITHUB_OUTPUT"
+            echo "color=$color" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build Clippy badge
+        shell: bash
+        run: |
+          mkdir -p badge
+          jq -n \
+            --arg message "${{ steps.clippy.outputs.message }}" \
+            --arg color "${{ steps.clippy.outputs.color }}" \
+            '{schemaVersion: 1, label: "clippy warnings", message: $message, color: $color}' \
+            > badge/clippy.json
+      - name: Upload Clippy output
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: clippy-results
-          path: clippy.txt
+          path: |
+            clippy.json
+            clippy-rendered.txt
+            clippy.txt
           if-no-files-found: warn
-
-  tests:
-    name: Tests
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
-      - name: Cache
-        uses: Swatinem/rust-cache@v2
-      - name: Run tests
-        # Non-blocking: a failure is captured in the artifact below.
-        continue-on-error: true
-        run: cargo test --workspace --exclude qctidy-qiskit --no-fail-fast > test-results.txt 2>&1
-      - name: Show test output
-        if: always()
-        run: cat test-results.txt
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Publish Clippy badge
+        if: github.event_name == 'push'
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          name: test-results
-          path: test-results.txt
-          if-no-files-found: warn
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: badges
+          publish_dir: ./badge
+          force_orphan: true
