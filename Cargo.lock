@@ -2124,9 +2124,9 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "newgen"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "113b2e86b7fa19f92ab00310e434ad0dffb648bd76943a849de2bf58c99a3210"
+checksum = "9f3876efc1aa2e2b5059947d3edc450dd9162a6f9b4805584812531d1937a330"
 dependencies = [
  "heck",
  "proc-macro2",
