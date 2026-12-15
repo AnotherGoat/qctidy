@@ -119,7 +119,7 @@ mod tests {
         assert!(
             fixer::default_rules()
                 .iter()
-                .any(|metadata| *metadata.code() == "M001")
+                .any(|entry| *entry.code() == "M001")
         );
     }
 

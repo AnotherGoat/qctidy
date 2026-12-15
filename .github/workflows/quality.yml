@@ -45,9 +45,20 @@ jobs:
             echo "message=error" >> "$GITHUB_OUTPUT"
             echo "color=red" >> "$GITHUB_OUTPUT"
           else
-            count=$(jq -s \
-              '[.[] | select(.reason == "compiler-message" and .message.level == "warning")] | length' \
-              clippy.json)
+            count=$(jq -s '
+              [.[]
+               | select(.reason == "compiler-message" and .message.level == "warning")
+               | select(.message.spans | length > 0)
+               | {
+                   code: (.message.code.code // ""),
+                   message: .message.message,
+                   file: .message.spans[0].file_name,
+                   line: .message.spans[0].line_start,
+                   column: .message.spans[0].column_start
+                 }
+              ]
+              | unique
+              | length' clippy.json)
 
             if [ "$count" -eq 0 ]; then
               color=brightgreen
@@ -69,7 +80,7 @@ jobs:
           jq -n \
             --arg message "${{ steps.clippy.outputs.message }}" \
             --arg color "${{ steps.clippy.outputs.color }}" \
-            '{schemaVersion: 1, label: "clippy warnings", message: $message, color: $color}' \
+            '{schemaVersion: 1, label: "Clippy warnings", message: $message, color: $color}' \
             > badge/clippy.json
       - name: Upload Clippy output
         if: always()

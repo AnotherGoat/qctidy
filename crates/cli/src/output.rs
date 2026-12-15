@@ -154,7 +154,7 @@ pub(crate) fn human_report(writer: &mut dyn Write, report: &CircuitReport, quiet
                 diagnostic
                     .message()
                     .as_deref()
-                    .unwrap_or(metadata.description()),
+                    .unwrap_or_else(|| metadata.description()),
                 paint(DIM, &format!("at {}", format_location(report, diagnostic))),
             );
         }
@@ -202,7 +202,7 @@ pub(crate) fn human_report(writer: &mut dyn Write, report: &CircuitReport, quiet
             diagnostic
                 .message()
                 .as_deref()
-                .unwrap_or(metadata.description()),
+                .unwrap_or_else(|| metadata.description()),
         );
         let _positions_result = writeln!(
             writer,
@@ -522,7 +522,7 @@ impl JsonDiagnostic {
             message: diagnostic
                 .message()
                 .as_deref()
-                .unwrap_or(metadata.description())
+                .unwrap_or_else(|| metadata.description())
                 .to_owned(),
             graph_positions: diagnostic
                 .positions()

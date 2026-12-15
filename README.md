@@ -1,11 +1,11 @@
 # QCTidy
 
+[![Rust](https://img.shields.io/badge/Rust-1.90.0-orange.svg?logo=rust&logoColor=white)](Cargo.toml)
+[![License](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
 [![Tests](https://github.com/AnotherGoat/qctidy/actions/workflows/tests.yml/badge.svg?branch=develop)](https://github.com/AnotherGoat/qctidy/actions/workflows/tests.yml?query=branch%3Adevelop)
-[![Coverage](https://codecov.io/gh/AnotherGoat/qctidy/branch/develop/graph/badge.svg)](https://codecov.io/gh/AnotherGoat/qctidy)
-[![Clippy warnings](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AnotherGoat/qctidy/badges/clippy.json)](https://github.com/AnotherGoat/qctidy/actions/workflows/quality.yml?query=branch%3Adevelop)
-[![MSRV](https://img.shields.io/badge/MSRV-1.90.0-orange.svg)](Cargo.toml)
-[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
-[![Last commit](https://img.shields.io/github/last-commit/AnotherGoat/qctidy/develop)](https://github.com/AnotherGoat/qctidy/commits/develop)
+[![Coverage](https://img.shields.io/codecov/c/github/AnotherGoat/qctidy/develop?label=Coverage&logo=codecov)](https://codecov.io/gh/AnotherGoat/qctidy)
+[![Warnings](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AnotherGoat/qctidy/badges/clippy.json&label=Warnings&logo=rust&logoColor=white)](https://github.com/AnotherGoat/qctidy/actions/workflows/quality.yml?query=branch%3Adevelop)
+[![Last commit](https://img.shields.io/github/last-commit/AnotherGoat/qctidy/develop?label=Last%20commit)](https://github.com/AnotherGoat/qctidy/commits/develop)
 
 A toolset for quantum circuit fixing written in Rust, with an emphasis on code quality and understandability.
 
