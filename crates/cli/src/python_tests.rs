@@ -1,4 +1,4 @@
-use crate::python::{JsonAnalysis, analyze};
+use crate::python::{JsonAnalysis, analyze, extract_circuits};
 use crate::text;
 
 #[test]
@@ -20,6 +20,19 @@ fn analysis_json_contains_the_parsed_circuits() {
         .expect("gates should be an array");
 
     assert_eq!(gates.len(), 1);
+}
+
+#[test]
+fn extracted_circuit_keeps_the_construction_range() {
+    let source = "from qiskit import QuantumCircuit\nqc = QuantumCircuit(2)\nqc.h(0)\n";
+    let circuits = extract_circuits(source, "example.py", None).expect("extraction should succeed");
+    let location = circuits[0]
+        .as_ref()
+        .expect("the circuit should be checkable")
+        .location();
+
+    assert_eq!((location.line, location.column), (1, 0));
+    assert_eq!((location.end_line, location.end_column), (1, 22));
 }
 
 #[test]

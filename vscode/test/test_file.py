@@ -172,4 +172,7 @@ def build_fixable_circuit():
     # C003: angle normalization
     fixable.rz(-numpy.pi / 2, 0)
 
+    # G005: U gate equivalent to X
+    fixable.u(numpy.pi, 0, numpy.pi, 0)
+
     return fixable

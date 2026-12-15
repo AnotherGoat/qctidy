@@ -51,6 +51,9 @@ pub struct Diagnostic {
     /// The operations that replace the match, when the rule can compute them per match.
     #[get = "pub"]
     replacement: Option<Vec<GateOperation>>,
+    /// A more specific message for this match, overriding the rule description.
+    #[get = "pub"]
+    message: Option<String>,
 }
 
 /// A fixer for quantum graphs.
@@ -122,11 +125,13 @@ impl Fixer {
                         positions,
                         Some(pattern_match),
                         None,
+                        None,
                     ));
                 }
             } else {
                 for matched_positions in rule.detect(graph) {
                     let replacement = rule.fix_operations(graph, &matched_positions);
+                    let message = rule.message(graph, &matched_positions);
                     let mut positions: Vec<Position> = matched_positions.into_iter().collect();
 
                     positions.sort_unstable();
@@ -137,6 +142,7 @@ impl Fixer {
                         positions,
                         None,
                         replacement,
+                        message,
                     ));
                 }
             }

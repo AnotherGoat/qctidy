@@ -61,6 +61,10 @@ pub struct ParsedCircuit {
     pub line: usize,
     /// The column where the assignment starts.
     pub column: usize,
+    /// The line where the assignment ends.
+    pub end_line: usize,
+    /// The column where the assignment ends.
+    pub end_column: usize,
     /// The gate calls applied to this circuit, in source order.
     pub gates: Vec<ParsedGate>,
     /// Every problem that prevents the circuit from being checked.

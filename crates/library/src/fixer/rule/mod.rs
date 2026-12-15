@@ -99,6 +99,11 @@ pub trait Rule: Debug + Send + Sync {
         None
     }
 
+    /// Return a more specific message for one match, overriding the rule description.
+    fn message(&self, _graph: &Graph, _positions: &HashSet<Position>) -> Option<String> {
+        None
+    }
+
     /// Downcast to `Any` for type-safe downcasting.
     fn as_any(&self) -> &dyn Any;
 }

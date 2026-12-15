@@ -167,6 +167,7 @@ fn find_assignments(
                 let arguments = right.child_by_field_name("arguments");
                 let (qubit_count, bit_count) = circuit_counts(arguments, source, &constants);
                 let start = node.start_position();
+                let end = node.end_position();
 
                 let circuit = ParsedCircuit {
                     name: variable_name.clone(),
@@ -174,6 +175,8 @@ fn find_assignments(
                     bit_count,
                     line: start.row,
                     column: start.column,
+                    end_line: end.row,
+                    end_column: end.column,
                     gates: Vec::new(),
                     issues: Vec::new(),
                     build: None,

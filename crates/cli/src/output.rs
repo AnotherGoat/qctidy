@@ -62,6 +62,9 @@ pub(crate) struct CircuitReport {
     /// The circuit's variable name, only filled for Python inputs.
     #[get = "pub(crate)"]
     circuit_name: Option<String>,
+    /// The source range where the circuit is constructed, only filled for Python inputs.
+    #[get = "pub(crate)"]
+    circuit_location: Option<SourceLocation>,
     #[get_copy = "pub(crate)"]
     format: &'static str,
     #[get_copy = "pub(crate)"]
@@ -95,6 +98,7 @@ impl CircuitReport {
     pub(crate) const fn new(
         filename: String,
         circuit_name: Option<String>,
+        circuit_location: Option<SourceLocation>,
         format: &'static str,
         qubit_count: usize,
         bit_count: usize,
@@ -109,6 +113,7 @@ impl CircuitReport {
         Self {
             filename,
             circuit_name,
+            circuit_location,
             format,
             qubit_count,
             bit_count,
@@ -146,7 +151,10 @@ pub(crate) fn human_report(writer: &mut dyn Write, report: &CircuitReport, quiet
                 paint_severity(diagnostic.severity()),
                 paint(RULE, &format!("[{}]", metadata.code())),
                 paint(CATEGORY, &format!("({})", metadata.category())),
-                metadata.description(),
+                diagnostic
+                    .message()
+                    .as_deref()
+                    .unwrap_or(metadata.description()),
                 paint(DIM, &format!("at {}", format_location(report, diagnostic))),
             );
         }
@@ -191,7 +199,10 @@ pub(crate) fn human_report(writer: &mut dyn Write, report: &CircuitReport, quiet
             paint_severity(diagnostic.severity()),
             paint(RULE, &format!("[{}]", metadata.code())),
             paint(CATEGORY, &format!("({})", metadata.category())),
-            metadata.description(),
+            diagnostic
+                .message()
+                .as_deref()
+                .unwrap_or(metadata.description()),
         );
         let _positions_result = writeln!(
             writer,
@@ -415,7 +426,7 @@ pub(crate) struct JsonDiagnostic {
     code: &'static str,
     category: String,
     severity: String,
-    message: &'static str,
+    message: String,
     graph_positions: Vec<JsonCircuitPosition>,
     operation_indices: Vec<usize>,
     source_locations: Vec<JsonSourceLocation>,
@@ -482,10 +493,25 @@ impl JsonDiagnostic {
         circuit: Option<&str>,
         diagnostic: &Diagnostic,
         source_map: Option<&[SourceLocation]>,
+        circuit_location: Option<&SourceLocation>,
         fixes: Option<Vec<Edit>>,
         lines: &[&str],
     ) -> Self {
         let metadata = diagnostic.metadata();
+        let source_locations = if diagnostic.positions().is_empty() {
+            circuit_location
+                .map(|location| vec![json_source_location(location, lines)])
+                .unwrap_or_default()
+        } else {
+            source_map.map_or_else(Vec::new, |source_map| {
+                diagnostic
+                    .operation_indices()
+                    .iter()
+                    .filter_map(|index| source_map.get(*index))
+                    .map(|location| json_source_location(location, lines))
+                    .collect()
+            })
+        };
 
         Self {
             filename: filename.to_owned(),
@@ -493,7 +519,11 @@ impl JsonDiagnostic {
             code: metadata.code(),
             category: metadata.category().to_string(),
             severity: diagnostic.severity().to_string(),
-            message: metadata.description(),
+            message: diagnostic
+                .message()
+                .as_deref()
+                .unwrap_or(metadata.description())
+                .to_owned(),
             graph_positions: diagnostic
                 .positions()
                 .iter()
@@ -503,23 +533,7 @@ impl JsonDiagnostic {
                 })
                 .collect(),
             operation_indices: diagnostic.operation_indices().clone(),
-            source_locations: source_map.map_or_else(Vec::new, |source_map| {
-                diagnostic
-                    .operation_indices()
-                    .iter()
-                    .filter_map(|index| source_map.get(*index))
-                    .map(|location| JsonSourceLocation {
-                        line: location.line,
-                        column: text::utf16_column(lines, location.line, location.column),
-                        end_line: location.end_line,
-                        end_column: text::utf16_column(
-                            lines,
-                            location.end_line,
-                            location.end_column,
-                        ),
-                    })
-                    .collect()
-            }),
+            source_locations,
             fixes: fixes.map(|edits| {
                 edits
                     .iter()
@@ -583,10 +597,26 @@ fn format_positions(positions: &[Position]) -> String {
 
 /// Format a diagnostic location: source ranges for Python, circuit coordinates otherwise.
 fn format_location(report: &CircuitReport, diagnostic: &Diagnostic) -> String {
+    if diagnostic.positions().is_empty() {
+        return report.circuit_location().as_ref().map_or_else(
+            || "circuit".to_owned(),
+            |location| format!("{}:{}", location.line, location.column),
+        );
+    }
+
     report.source_map().as_ref().map_or_else(
         || format_positions(diagnostic.positions()),
         |source_map| format_source_locations(diagnostic.operation_indices(), source_map),
     )
+}
+
+fn json_source_location(location: &SourceLocation, lines: &[&str]) -> JsonSourceLocation {
+    JsonSourceLocation {
+        line: location.line,
+        column: text::utf16_column(lines, location.line, location.column),
+        end_line: location.end_line,
+        end_column: text::utf16_column(lines, location.end_line, location.end_column),
+    }
 }
 
 fn format_source_locations(operation_indices: &[usize], source_map: &[SourceLocation]) -> String {

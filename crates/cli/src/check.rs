@@ -147,6 +147,7 @@ fn analyze(
     Ok(CircuitReport::new(
         input.name().to_owned(),
         None,
+        None,
         format_name(format),
         response.qubit_count(),
         response.bit_count(),
@@ -248,6 +249,7 @@ fn report_python(
                 let report = CircuitReport::new(
                     input.name().to_owned(),
                     Some(info.circuit_name().clone()),
+                    Some(*info.location()),
                     "python",
                     check.qubit_count(),
                     check.bit_count(),
@@ -398,6 +400,7 @@ impl Reporter {
                                     report.circuit_name().as_deref(),
                                     diagnostic,
                                     report.source_map().as_deref(),
+                                    report.circuit_location().as_ref(),
                                     report.fixes().get(index).cloned().flatten(),
                                     lines,
                                 )

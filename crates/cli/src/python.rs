@@ -24,6 +24,9 @@ pub(crate) struct CircuitInfo {
     circuit: Circuit,
     #[get = "pub(crate)"]
     source_map: Vec<SourceLocation>,
+    /// The source range where the circuit is constructed.
+    #[get = "pub(crate)"]
+    location: SourceLocation,
 }
 
 /// Parse Python source into the circuits and scopes it defines.
@@ -64,6 +67,13 @@ pub(crate) fn circuits(
         .map(|circuit| {
             let circuit_name = circuit.name.clone();
             let name = format!("{source_name}:{circuit_name}");
+            let location = SourceLocation {
+                index: 0,
+                line: circuit.line,
+                column: circuit.column,
+                end_line: circuit.end_line,
+                end_column: circuit.end_column,
+            };
 
             if let Some(build) = circuit.build {
                 Ok(CircuitInfo {
@@ -71,6 +81,7 @@ pub(crate) fn circuits(
                     circuit_name,
                     circuit: build.circuit,
                     source_map: build.source_map,
+                    location,
                 })
             } else {
                 let message = circuit

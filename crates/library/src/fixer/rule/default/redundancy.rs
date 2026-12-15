@@ -1,3 +1,4 @@
+use std::f64::consts::TAU;
 use std::sync::Arc;
 
 use function_name::named;
@@ -24,6 +25,11 @@ pub(crate) fn register(registry: &mut RuleRegistry) {
         Arc::new(null_ry()),
         Arc::new(null_rz()),
         Arc::new(null_cp()),
+        Arc::new(full_cycle_phase()),
+        Arc::new(full_cycle_rx()),
+        Arc::new(full_cycle_ry()),
+        Arc::new(full_cycle_rz()),
+        Arc::new(full_cycle_cp()),
     ]);
 }
 
@@ -423,6 +429,116 @@ pub(crate) fn null_cp() -> PatternRule {
             "R018",
             function_name!(),
             "Zero-angle CP gate is redundant",
+            RuleCategory::Redundancy,
+            100,
+        ),
+        lhs,
+        rhs,
+    )
+    .expect("Built-in rule should be valid")
+}
+
+#[named]
+pub(crate) fn full_cycle_phase() -> PatternRule {
+    let lhs = GraphBuilder::default()
+        .push_p(TAU, 0)
+        .expect("Angle should be valid")
+        .build();
+    let rhs = GraphBuilder::new(1).build();
+
+    PatternRule::new(
+        RuleMetadata::new(
+            "R019",
+            function_name!(),
+            "Full-cycle phase gate is redundant",
+            RuleCategory::Redundancy,
+            100,
+        ),
+        lhs,
+        rhs,
+    )
+    .expect("Built-in rule should be valid")
+}
+
+#[named]
+pub(crate) fn full_cycle_rx() -> PatternRule {
+    let lhs = GraphBuilder::default()
+        .push_rx(TAU, 0)
+        .expect("Angle should be valid")
+        .build();
+    let rhs = GraphBuilder::new(1).build();
+
+    PatternRule::new(
+        RuleMetadata::new(
+            "R020",
+            function_name!(),
+            "Full-cycle RX gate is redundant",
+            RuleCategory::Redundancy,
+            100,
+        ),
+        lhs,
+        rhs,
+    )
+    .expect("Built-in rule should be valid")
+}
+
+#[named]
+pub(crate) fn full_cycle_ry() -> PatternRule {
+    let lhs = GraphBuilder::default()
+        .push_ry(TAU, 0)
+        .expect("Angle should be valid")
+        .build();
+    let rhs = GraphBuilder::new(1).build();
+
+    PatternRule::new(
+        RuleMetadata::new(
+            "R021",
+            function_name!(),
+            "Full-cycle RY gate is redundant",
+            RuleCategory::Redundancy,
+            100,
+        ),
+        lhs,
+        rhs,
+    )
+    .expect("Built-in rule should be valid")
+}
+
+#[named]
+pub(crate) fn full_cycle_rz() -> PatternRule {
+    let lhs = GraphBuilder::default()
+        .push_rz(TAU, 0)
+        .expect("Angle should be valid")
+        .build();
+    let rhs = GraphBuilder::new(1).build();
+
+    PatternRule::new(
+        RuleMetadata::new(
+            "R022",
+            function_name!(),
+            "Full-cycle RZ gate is redundant",
+            RuleCategory::Redundancy,
+            100,
+        ),
+        lhs,
+        rhs,
+    )
+    .expect("Built-in rule should be valid")
+}
+
+#[named]
+pub(crate) fn full_cycle_cp() -> PatternRule {
+    let lhs = GraphBuilder::default()
+        .push_cp(TAU, 0, 1)
+        .expect("Angle should be valid and all qubits should be different")
+        .build();
+    let rhs = GraphBuilder::new(2).build();
+
+    PatternRule::new(
+        RuleMetadata::new(
+            "R023",
+            function_name!(),
+            "Full-cycle CP gate is redundant",
             RuleCategory::Redundancy,
             100,
         ),

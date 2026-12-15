@@ -12,6 +12,8 @@ pub(crate) fn register(registry: &mut RuleRegistry) {
         Arc::new(cx_commutation_backward()),
         Arc::new(cx_commutation_alternate_forward()),
         Arc::new(cx_commutation_alternate_backward()),
+        Arc::new(cx_cancellation_same_control()),
+        Arc::new(cx_cancellation_same_target()),
     ]);
 }
 
@@ -198,6 +200,74 @@ pub(crate) fn cx_commutation_alternate_backward() -> PatternRule {
             "X006",
             function_name!(),
             "Reversed triangular CX interaction can be reordered into a linear CX chain",
+            RuleCategory::CxReduction,
+            100,
+        ),
+        lhs,
+        rhs,
+    )
+    .expect("Built-in rule should be valid")
+}
+
+#[named]
+pub(crate) fn cx_cancellation_same_control() -> PatternRule {
+    let lhs = GraphBuilder::default()
+        .push_cx(0, 1)
+        .expect("All qubits should be different")
+        .push_cx(0, 2)
+        .expect("All qubits should be different")
+        .push_cx(0, 1)
+        .expect("All qubits should be different")
+        .push_cx(0, 3)
+        .expect("All qubits should be different")
+        .build();
+
+    let rhs = GraphBuilder::default()
+        .push_cx(0, 2)
+        .expect("All qubits should be different")
+        .push_cx(0, 3)
+        .expect("All qubits should be different")
+        .build();
+
+    PatternRule::new(
+        RuleMetadata::new(
+            "X007",
+            function_name!(),
+            "A repeated CX gate with the same control cancels out",
+            RuleCategory::CxReduction,
+            100,
+        ),
+        lhs,
+        rhs,
+    )
+    .expect("Built-in rule should be valid")
+}
+
+#[named]
+pub(crate) fn cx_cancellation_same_target() -> PatternRule {
+    let lhs = GraphBuilder::default()
+        .push_cx(0, 2)
+        .expect("All qubits should be different")
+        .push_cx(1, 2)
+        .expect("All qubits should be different")
+        .push_cx(0, 2)
+        .expect("All qubits should be different")
+        .push_cx(3, 2)
+        .expect("All qubits should be different")
+        .build();
+
+    let rhs = GraphBuilder::default()
+        .push_cx(1, 2)
+        .expect("All qubits should be different")
+        .push_cx(3, 2)
+        .expect("All qubits should be different")
+        .build();
+
+    PatternRule::new(
+        RuleMetadata::new(
+            "X008",
+            function_name!(),
+            "A repeated CX gate with the same target cancels out",
             RuleCategory::CxReduction,
             100,
         ),

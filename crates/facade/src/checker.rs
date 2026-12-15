@@ -33,6 +33,9 @@ pub struct Diagnostic {
     /// The operations that replace the match, when the rule computes them per match.
     #[get = "pub"]
     replacement: Option<Vec<GateOperation>>,
+    /// A more specific message for this match, overriding the rule description.
+    #[get = "pub"]
+    message: Option<String>,
 }
 
 #[derive(Debug, Clone, Getters, CopyGetters, New)]
@@ -128,5 +131,6 @@ fn map_diagnostic(
         operation_indices,
         diagnostic.pattern_match().clone(),
         diagnostic.replacement().clone(),
+        diagnostic.message().clone(),
     )
 }

@@ -1,4 +1,4 @@
-use std::f64::consts::{FRAC_PI_2, PI};
+use std::f64::consts::{FRAC_PI_2, FRAC_PI_4, PI};
 use std::sync::Arc;
 
 use qctidy::{Circuit, GateOperation};
@@ -251,6 +251,7 @@ fn diagnostic_json_uses_utf16_columns() {
         Some("qc"),
         &diagnostic,
         Some(&source_map),
+        None,
         Some(edits),
         &text::lines(source),
     );
@@ -260,6 +261,145 @@ fn diagnostic_json_uses_utf16_columns() {
     assert_eq!(value["source_locations"][1]["column"], 2);
     assert_eq!(value["fixes"][0]["column"], 2);
     assert_eq!(value["fixes"][0]["end_column"], 9);
+}
+
+#[test]
+fn circuit_level_diagnostic_json_uses_construction_location() {
+    let circuit = Circuit::new(2, Vec::new());
+    let diagnostic = diagnostic_for(&circuit, "M001");
+    let source = "qc = QuantumCircuit(2)\n";
+    let location = SourceLocation {
+        index: 0,
+        line: 0,
+        column: 0,
+        end_line: 0,
+        end_column: 22,
+    };
+    let json = output::JsonDiagnostic::new(
+        "file.py",
+        Some("qc"),
+        &diagnostic,
+        Some(&[]),
+        Some(&location),
+        None,
+        &text::lines(source),
+    );
+    let value = serde_json::to_value(&json).expect("the diagnostic should serialize");
+
+    assert_eq!(value["source_locations"][0]["line"], 0);
+    assert_eq!(value["source_locations"][0]["column"], 0);
+    assert_eq!(value["source_locations"][0]["end_line"], 0);
+    assert_eq!(value["source_locations"][0]["end_column"], 22);
+}
+
+#[test]
+fn fix_replaces_u_with_equivalent_named_gate() {
+    let circuit = Circuit::new(
+        1,
+        vec![GateOperation::try_u(PI, 0.0, PI, 0).expect("valid angles")],
+    );
+    let diagnostic = diagnostic_for(&circuit, "G005");
+    let source = "qc.u(numpy.pi, 0, numpy.pi, 0)\n";
+    let source_map = vec![SourceLocation {
+        index: 0,
+        line: 0,
+        column: 0,
+        end_line: 0,
+        end_column: source.trim_end().len(),
+    }];
+    let edits = fix::edits_for(
+        Arc::from(source),
+        &diagnostic,
+        Arc::from(source_map.clone()),
+        Arc::from("qc"),
+        &FixContext::from_source(source),
+    )
+    .expect("G005 should have a source fix");
+
+    assert_eq!(fix::apply_edits(source, &edits), "qc.x(0)\n");
+
+    let json = output::JsonDiagnostic::new(
+        "file.py",
+        Some("qc"),
+        &diagnostic,
+        Some(&source_map),
+        None,
+        None,
+        &text::lines(source),
+    );
+    let value = serde_json::to_value(&json).expect("the diagnostic should serialize");
+
+    assert_eq!(value["message"], "U gate is equivalent to X");
+}
+
+#[test]
+fn fix_merges_consecutive_rx_rotations() {
+    let circuit = Circuit::new(
+        1,
+        vec![
+            GateOperation::try_rx(FRAC_PI_4, 0).expect("valid angle"),
+            GateOperation::try_rx(FRAC_PI_2, 0).expect("valid angle"),
+        ],
+    );
+    let diagnostic = diagnostic_for(&circuit, "A001");
+    let source = "qc.rx(numpy.pi / 4, 0)\nqc.rx(numpy.pi / 2, 0)\n";
+    let lines: Vec<&str> = source.lines().collect();
+    let source_map = vec![
+        SourceLocation {
+            index: 0,
+            line: 0,
+            column: 0,
+            end_line: 0,
+            end_column: lines[0].len(),
+        },
+        SourceLocation {
+            index: 1,
+            line: 1,
+            column: 0,
+            end_line: 1,
+            end_column: lines[1].len(),
+        },
+    ];
+    let edits = fix::edits_for(
+        Arc::from(source),
+        &diagnostic,
+        Arc::from(source_map),
+        Arc::from("qc"),
+        &FixContext::from_source(source),
+    )
+    .expect("A001 should have a source fix");
+
+    assert_eq!(
+        fix::apply_edits(source, &edits),
+        "qc.rx(3 * numpy.pi / 4, 0)\n"
+    );
+}
+
+#[test]
+fn fix_removes_u_gate_equivalent_to_identity() {
+    let circuit = Circuit::new(
+        1,
+        vec![GateOperation::try_u(0.0, 0.2, -0.2, 0).expect("valid angles")],
+    );
+    let diagnostic = diagnostic_for(&circuit, "G005");
+    let source = "qc.u(0, 0.2, -0.2, 0)\n";
+    let source_map = vec![SourceLocation {
+        index: 0,
+        line: 0,
+        column: 0,
+        end_line: 0,
+        end_column: source.trim_end().len(),
+    }];
+    let edits = fix::edits_for(
+        Arc::from(source),
+        &diagnostic,
+        Arc::from(source_map),
+        Arc::from("qc"),
+        &FixContext::from_source(source),
+    )
+    .expect("G005 should have a source fix");
+
+    assert_eq!(fix::apply_edits(source, &edits), "\n");
 }
 
 #[test]

@@ -124,6 +124,7 @@ pub fn apply_fix<C: CodegenPort>(
         diagnostic.positions().clone(),
         diagnostic.pattern_match().clone(),
         diagnostic.replacement().clone(),
+        diagnostic.message().clone(),
     );
 
     let source_map = request.source_map();

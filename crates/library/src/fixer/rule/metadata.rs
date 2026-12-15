@@ -65,6 +65,8 @@ pub enum RuleCategory {
     /// Examples:
     /// - `RX(a) RX(b) => RX(a+b)`
     AngleMerging,
+    /// Rules that check how a circuit is measured.
+    Measurement,
 }
 
 impl fmt::Display for RuleCategory {
@@ -82,6 +84,7 @@ impl fmt::Display for RuleCategory {
             GateSynthesis => "gate-synthesis",
             CxReduction => "cx-reduction",
             AngleMerging => "angle-merging",
+            Measurement => "measurement",
         };
 
         write!(f, "{name}")
@@ -104,6 +107,7 @@ impl RuleCategory {
             GateSynthesis => "G",
             CxReduction => "X",
             AngleMerging => "A",
+            Measurement => "M",
         }
     }
 }
