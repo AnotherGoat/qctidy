@@ -75,14 +75,15 @@ jobs:
             local package="$1"
             local attempt=1
 
-            while [ "$attempt" -le 10 ]; do
+            # New crates share a burst of 5, then 1 per 10 minutes.
+            while [ "$attempt" -le 20 ]; do
               if cargo publish --locked -p "$package" --token "$CARGO_REGISTRY_TOKEN"; then
                 return 0
               fi
 
-              echo "Publish of $package failed (attempt $attempt); retrying in 30s..."
+              echo "Publish of $package failed (attempt $attempt); retrying in 60s..."
               attempt=$((attempt + 1))
-              sleep 30
+              sleep 60
             done
 
             echo "Failed to publish $package after retries." >&2
