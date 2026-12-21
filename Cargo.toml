@@ -69,7 +69,7 @@ tokio = "1.53" # MIT
 tower = "0.5" # MIT
 tree-sitter = "0.27" # MIT
 tree-sitter-python = "0.25" # MIT
-utoipa = "5" # MIT OR Apache-2.0
+utoipa = "6" # MIT OR Apache-2.0
 utoipa-swagger-ui = { version = "9", default-features = false } # MIT OR Apache-2.0
 
 # Faster development builds: keep line tables for workspace code, skip debug
