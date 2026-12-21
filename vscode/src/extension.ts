@@ -65,10 +65,10 @@ class AnalysisFeedback {
 
     private update(elapsedSeconds: number): void {
         const timeText = `${elapsedSeconds.toFixed(1)}s`;
-        this.statusBarItem.text = `$(sync~spin) QCTidy: Analizando... (${timeText})`;
-        this.statusBarItem.tooltip = `QCTidy está analizando los circuitos cuánticos (${timeText})`;
+        this.statusBarItem.text = `$(sync~spin) QCTidy: Analyzing... (${timeText})`;
+        this.statusBarItem.tooltip = `QCTidy is analyzing the quantum circuits (${timeText})`;
         if (this.treeView) {
-            this.treeView.description = `$(sync~spin) Analizando (${timeText})...`;
+            this.treeView.description = `$(sync~spin) Analyzing (${timeText})...`;
         }
     }
 

@@ -1,5 +1,6 @@
 # Compiled output
 target/
+**/*.vsix
 
 # Environment variables
 **/*.env
@@ -8,6 +9,7 @@ target/
 **/*.gv
 **/*.png
 **/*.svg
+
 
 # Benchmark results
 benchmarks/results/**

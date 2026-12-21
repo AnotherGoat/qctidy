@@ -20,7 +20,7 @@ def build_single_qubit_gates_circuit():
     return circuit
 
 
-def build_desambiguation_circuit():
+def build_disambiguation_circuit():
     circuit = QuantumCircuit(2, 2)
 
     circuit.x(0)
