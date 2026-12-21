@@ -10,6 +10,7 @@ repository.workspace = true
 license.workspace = true
 keywords.workspace = true
 categories = ["science", "command-line-utilities"]
+publish = false
 
 [dependencies]
 qctidy = { path = "../library" }

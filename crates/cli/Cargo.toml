@@ -5,25 +5,26 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
-readme.workspace = true
+readme = "README.md"
 repository.workspace = true
 license.workspace = true
 keywords.workspace = true
 categories = ["science", "command-line-utilities"]
+publish = ["crates-io"]
 
 [[bin]]
 name = "qctidy"
 path = "src/main.rs"
 
 [dependencies]
-qctidy = { path = "../library" }
-qctidy-analyzer = { path = "../analyzer" }
-qctidy-codegen = { path = "../codegen" }
-qctidy-converter = { path = "../converter" }
-qctidy-facade = { path = "../facade" }
-qctidy-ports = { path = "../ports" }
-qctidy-presenter = { path = "../presenter" }
-qctidy-python-ast = { path = "../python_ast" }
+qctidy = { path = "../library", version = "0.1.0" }
+qctidy-analyzer = { path = "../analyzer", version = "0.1.0" }
+qctidy-codegen = { path = "../codegen", version = "0.1.0" }
+qctidy-converter = { path = "../converter", version = "0.1.0" }
+qctidy-facade = { path = "../facade", version = "0.1.0" }
+qctidy-ports = { path = "../ports", version = "0.1.0" }
+qctidy-presenter = { path = "../presenter", version = "0.1.0" }
+qctidy-python-ast = { path = "../python_ast", version = "0.1.0" }
 anstream = { workspace = true }
 anstyle = { workspace = true }
 clap = { workspace = true, features = ["derive"] }
@@ -31,6 +32,14 @@ getset = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/qctidy-{ target }.tar.gz"
+bin-dir = "{ bin }{ binary-ext }"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-url = "{ repo }/releases/download/v{ version }/qctidy-{ target }.zip"
+pkg-fmt = "zip"
 
 [lints]
 workspace = true

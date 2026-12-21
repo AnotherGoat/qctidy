@@ -61,7 +61,21 @@ Detailed benchmark results are published in the [`benchmarks` branch](https://gi
 
 ## Installation
 
-Install the `qctidy` command-line interface from a local checkout:
+Install the `qctidy` command-line interface from crates.io:
+
+```bash
+cargo install qctidy-cli
+```
+
+Or use a prebuilt binary with [cargo-binstall](https://github.com/cargo-bins/cargo-binstall):
+
+```bash
+cargo binstall qctidy-cli
+```
+
+Both install the `qctidy` command. Installing from source requires Rust 1.90.0 or newer.
+
+To install from a local checkout:
 
 ```bash
 cargo install --path crates/cli
@@ -72,8 +86,6 @@ Or with the Just recipe:
 ```bash
 just install-cli
 ```
-
-The package is not published to crates.io yet.
 
 ## Project Structure
 

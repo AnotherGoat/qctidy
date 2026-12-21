@@ -1,0 +1,100 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+
+jobs:
+  publish:
+    name: Publish crates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+      - name: Check for yanked dependencies
+        shell: bash
+        run: |
+          if ! output=$(cargo package --locked -p qctidy --no-verify 2>&1); then
+            printf '%s\n' "$output"
+            exit 1
+          fi
+
+          printf '%s\n' "$output"
+
+          if grep -q "is yanked in registry" <<< "$output"; then
+            echo "::error::Cargo.lock contains yanked dependencies. Run cargo update before publishing."
+            exit 1
+          fi
+      - name: Run tests
+        run: cargo test --workspace --exclude qctidy-qiskit --no-fail-fast
+      - name: Publish crates
+        shell: bash
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          packages=(
+            qctidy
+            qctidy-ports
+            qctidy-analyzer
+            qctidy-converter
+            qctidy-python-ast
+            qctidy-presenter
+            qctidy-codegen
+            qctidy-facade
+            qctidy-cli
+          )
+
+          is_published() {
+            local package="$1"
+            local version
+            version=$(cargo metadata --no-deps --format-version 1 \
+              | jq -r --arg package "$package" \
+                '.packages[] | select(.name == $package) | .version')
+
+            local path
+            if [ "${#package}" -eq 1 ]; then
+              path="1/$package"
+            elif [ "${#package}" -eq 2 ]; then
+              path="2/$package"
+            elif [ "${#package}" -eq 3 ]; then
+              path="3/${package:0:1}/$package"
+            else
+              path="${package:0:2}/${package:2:2}/$package"
+            fi
+
+            curl -fsSL "https://index.crates.io/$path" \
+              | grep -q "\"vers\":\"$version\""
+          }
+
+          publish_with_retry() {
+            local package="$1"
+            local attempt=1
+
+            while [ "$attempt" -le 10 ]; do
+              if cargo publish --locked -p "$package" --token "$CARGO_REGISTRY_TOKEN"; then
+                return 0
+              fi
+
+              echo "Publish of $package failed (attempt $attempt); retrying in 30s..."
+              attempt=$((attempt + 1))
+              sleep 30
+            done
+
+            echo "Failed to publish $package after retries." >&2
+            return 1
+          }
+
+          for package in "${packages[@]}"; do
+            if is_published "$package"; then
+              echo "Skipping $package: version already published."
+              continue
+            fi
+
+            echo "Publishing $package..."
+            publish_with_retry "$package"
+          done

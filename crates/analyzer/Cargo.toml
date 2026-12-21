@@ -5,18 +5,19 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
-readme.workspace = true
+readme = "README.md"
 repository.workspace = true
 license.workspace = true
 keywords.workspace = true
 categories = ["science"]
+publish = ["crates-io"]
 
 [lib]
 doctest = false
 
 [dependencies]
-qctidy = { path = "../library" }
-qctidy-ports = { path = "../ports" }
+qctidy = { path = "../library", version = "0.1.0" }
+qctidy-ports = { path = "../ports", version = "0.1.0" }
 
 [features]
 default = ["analyzer"]
