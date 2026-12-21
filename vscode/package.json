@@ -3,7 +3,23 @@
   "displayName": "QCTidy Visual Studio Code Extension",
   "description": "AST Analyzer for QCTidy",
   "version": "0.0.1",
+  "publisher": "victorm",
   "license": "MIT OR Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AnotherGoat/qctidy.git"
+  },
+  "homepage": "https://github.com/AnotherGoat/qctidy#readme",
+  "bugs": {
+    "url": "https://github.com/AnotherGoat/qctidy/issues"
+  },
+  "keywords": [
+    "qiskit",
+    "quantum",
+    "quantum-circuit",
+    "qctidy"
+  ],
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -160,7 +176,8 @@
     }
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
+    "vscode:prepublish": "npm run compile && npm run prepare-icon",
+    "prepare-icon": "node -e \"require('fs').copyFileSync('../images/qctidy-vscode.png', 'icon.png')\"",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile"
